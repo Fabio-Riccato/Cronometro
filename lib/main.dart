@@ -16,11 +16,6 @@ class Cronometro extends StatelessWidget {
         useMaterial3: true,
         brightness: Brightness.light,
       ),
-      darkTheme: ThemeData(
-        colorSchemeSeed: const Color.fromARGB(255, 160, 187, 211),
-        useMaterial3: true,
-        brightness: Brightness.dark,
-      ),
       home: const CronometroPage(title: 'Cronometro'),
       debugShowCheckedModeBanner: false,
     );
@@ -71,7 +66,7 @@ class _CronometroPageState extends State<CronometroPage> {
         _tempoPassato += diff; //somma tutto il tempo effettivamente passato tra ogni tick
         _lastTick = now;
         int currentSecond = _tempoPassato.inSeconds; //(se non è ancora passato un secondo currentSecond è = 0)
-        if (currentSecond > _secondoPassato) { //se è passato un secondo in più rispetto all'ultimo secondo passato aggiungoo  un evento su secods
+        if (currentSecond > _secondoPassato) { //se è passato un secondo in più rispetto all'ultimo secondo passato, aggiungoo  un evento su secods
           _secondoPassato = currentSecond;
           _secondsController.add(currentSecond);
         }
@@ -90,7 +85,7 @@ class _CronometroPageState extends State<CronometroPage> {
 
   void _start() {
     setState(() {
-      //imposto lo stato a running, tempo passato dalo start a 0, 
+      //imposto lo stato a running, tempo passato dallo start a 0, imposto lastTick a now (il momento in cui fa partire l'applicazione non è lo steso in cui si preme start)
       _isStarted = true;
       _tempoPassato = Duration.zero;
       _lastTick = DateTime.now();
@@ -142,40 +137,69 @@ class _CronometroPageState extends State<CronometroPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor:Colors.white,
       appBar: AppBar(
         title: const Text('Cronometro'),
         backgroundColor: Colors.amber,
-        ),
+      ),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            // Display del tempo
             Text(
               _format(_tempoPassato),
               style: const TextStyle(fontSize: 72, fontWeight: FontWeight.bold),
             ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 10,
+
+            const SizedBox(height: 40),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                ElevatedButton(
-                  onPressed: _stato == Stato.running ? null : _start, //se lo stato è running il pulsante non è cliccabile
-                  child: const Text('START'),
+                //bottone start stop reset
+                IconButton(
+                  onPressed: () {
+                    if (_stato == Stato.stopped) {
+                      _start();        // START
+                    } else if (_stato == Stato.running) {
+                      _stop();         // STOP
+                    } else if (_stato == Stato.paused) {
+                      _stop();         // RESET
+                    }
+                  },
+                  iconSize: 60,
+                  color: Colors.blue,
+                  icon: Icon(
+                    _stato == Stato.stopped
+                        ? Icons.play_arrow        // START
+                        : _stato == Stato.running
+                            ? Icons.stop          // STOP
+                            : Icons.refresh,      // RESET
+                  ),
                 ),
-                ElevatedButton(
-                  onPressed: _stato == Stato.running ? _pause : null, // se lo stato è running il pulsante è cliccabile
-                  child: const Text('PAUSE'),
-                ),
-                ElevatedButton(
-                  onPressed: _stato == Stato.paused ? _resume : null, // se lo stato è paused il pulsante è cliccabile
-                  child: const Text('RESUME'),
-                ),
-                ElevatedButton(
-                  onPressed: _isStarted ? _stop: null, //stop è cliccabile solo se è stato premuto start
-                  child: const Text('STOP'),
+
+                const SizedBox(width: 40),
+
+                //bottonr pause resume
+                IconButton(
+                  onPressed: _stato == Stato.stopped
+                      ? null                       // disabilitato se cronometro non avviato
+                      : (_stato == Stato.running
+                          ? _pause                 // PAUSE
+                          : _resume),              // RESUME
+                  iconSize: 60,
+                  color: Colors.orange,
+                  disabledColor: Colors.grey,
+                  icon: Icon(
+                    _stato == Stato.running
+                        ? Icons.pause              // PAUSE
+                        : Icons.play_arrow,        // RESUME
+                  ),
                 ),
               ],
             ),
+
             const SizedBox(height: 20),
           ],
         ),
@@ -183,4 +207,3 @@ class _CronometroPageState extends State<CronometroPage> {
     );
   }
 }
-
