@@ -97,13 +97,13 @@ class _CronometroPageState extends State<CronometroPage> {
 
   void _pause(){
     //stato pausa
-    setState(() => _stato = Stato.paused);
+    setState(() => _stato = Stato.paused); //mi serve per ignorare tutti i tick da quando lo stato è paused
   } 
 
   void _resume() {
     setState(() {
-      _lastTick = DateTime.now();
-      _stato = Stato.running;
+      _lastTick = DateTime.now(); //imposto l'ultimo tick ad adesso (anche se ignoro alcun milisecondi)
+      _stato = Stato.running; //ricomincio ad ascoltare i tick
     });
   }
 
@@ -115,6 +115,7 @@ class _CronometroPageState extends State<CronometroPage> {
       _secondoPassato = 0;
       _secondsController.add(0);
       _isStarted = false;
+      //riporto il timer a 0
     });
   }
 
@@ -181,7 +182,7 @@ class _CronometroPageState extends State<CronometroPage> {
 
                 const SizedBox(width: 40),
 
-                //bottonr pause resume
+                //bottone pause resume
                 IconButton(
                   onPressed: _stato == Stato.stopped
                       ? null                       // disabilitato se cronometro non avviato
